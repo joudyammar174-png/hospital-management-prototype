@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hospital Management Prototype</title>
+</head>
+<body>
+  <h1>Hospital Management Prototype</h1>
+
+  <h2>1. Book Appointment</h2>
+  <input id="patient" placeholder="Patient name" />
+  <input id="dept" placeholder="Department" />
+  <button onclick="addAppt()">Book</button>
+  <ul id="appts"></ul>
+
+  <h2>2. Medical Records</h2>
+  <input id="recPatient" placeholder="Patient name" />
+  <input id="note" placeholder="Diagnosis" />
+  <button onclick="addRec()">Save</button>
+  <ul id="recs"></ul>
+
+  <script>
+    const appts = JSON.parse(localStorage.getItem("appts") || "[]");
+    const recs = JSON.parse(localStorage.getItem("recs") || "[]");
+
+    function render() {
+      document.getElementById("appts").innerHTML =
+        appts.map(a => `<li>${a.patient} - ${a.dept}</li>`).join("");
+      document.getElementById("recs").innerHTML =
+        recs.map(r => `<li>${r.recPatient}: ${r.note}</li>`).join("");
+    }
+
+    function addAppt() {
+      const patient = document.getElementById("patient").value.trim();
+      const dept = document.getElementById("dept").value.trim();
+      if (!patient || !dept) return;
+      appts.push({ patient, dept });
+      localStorage.setItem("appts", JSON.stringify(appts));
+      render();
+    }
+
+    function addRec() {
+      const recPatient = document.getElementById("recPatient").value.trim();
+      const note = document.getElementById("note").value.trim();
+      if (!recPatient || !note) return;
+      recs.push({ recPatient, note });
+      localStorage.setItem("recs", JSON.stringify(recs));
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
