@@ -10,41 +10,114 @@
   <h2>1. Book Appointment</h2>
   <input id="patient" placeholder="Patient name" />
   <input id="dept" placeholder="Department" />
-  <button onclick="addAppt()">Book</button>
+  <button type="button" onclick="addAppt()">Book</button>
+  <p id="msg" role="status"></p>
   <ul id="appts"></ul>
 
   <h2>2. Medical Records</h2>
   <input id="recPatient" placeholder="Patient name" />
   <input id="note" placeholder="Diagnosis" />
-  <button onclick="addRec()">Save</button>
+  <button type="button" onclick="addRec()">Save</button>
   <ul id="recs"></ul>
 
   <script>
-    const appts = JSON.parse(localStorage.getItem("appts") || "[]");
-    const recs = JSON.parse(localStorage.getItem("recs") || "[]");
+    function loadList(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const appts = loadList("appts");
+    const recs = loadList("recs");
+
+    function setMsg(text) {
+      document.getElementById("msg").textContent = text;
+    }
+
+    function renderList(listId, items, formatText, onDelete) {
+      const ul = document.getElementById(listId);
+      ul.textContent = "";
+
+      items.forEach((item, index) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = formatText(item) + " ";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => onDelete(index);
+
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        ul.appendChild(li);
+      });
+    }
 
     function render() {
-      document.getElementById("appts").innerHTML =
-        appts.map(a => `<li>${a.patient} - ${a.dept}</li>`).join("");
-      document.getElementById("recs").innerHTML =
-        recs.map(r => `<li>${r.recPatient}: ${r.note}</li>`).join("");
+      renderList(
+        "appts",
+        appts,
+        (a) => `${a.patient} - ${a.dept}`,
+        (i) => {
+          appts.splice(i, 1);
+          localStorage.setItem("appts", JSON.stringify(appts));
+          setMsg("Appointment deleted.");
+          render();
+        }
+      );
+
+      renderList(
+        "recs",
+        recs,
+        (r) => `${r.recPatient}: ${r.note}`,
+        (i) => {
+          recs.splice(i, 1);
+          localStorage.setItem("recs", JSON.stringify(recs));
+          setMsg("Record deleted.");
+          render();
+        }
+      );
     }
 
     function addAppt() {
-      const patient = document.getElementById("patient").value.trim();
-      const dept = document.getElementById("dept").value.trim();
-      if (!patient || !dept) return;
+      const patientEl = document.getElementById("patient");
+      const deptEl = document.getElementById("dept");
+      const patient = patientEl.value.trim();
+      const dept = deptEl.value.trim();
+
+      if (!patient || !dept) {
+        setMsg("Please fill both patient name and department.");
+        return;
+      }
+
       appts.push({ patient, dept });
       localStorage.setItem("appts", JSON.stringify(appts));
+      patientEl.value = "";
+      deptEl.value = "";
+      setMsg("Appointment booked.");
       render();
     }
 
     function addRec() {
-      const recPatient = document.getElementById("recPatient").value.trim();
-      const note = document.getElementById("note").value.trim();
-      if (!recPatient || !note) return;
+      const recPatientEl = document.getElementById("recPatient");
+      const noteEl = document.getElementById("note");
+      const recPatient = recPatientEl.value.trim();
+      const note = noteEl.value.trim();
+
+      if (!recPatient || !note) {
+        setMsg("Please fill both patient name and diagnosis.");
+        return;
+      }
+
       recs.push({ recPatient, note });
       localStorage.setItem("recs", JSON.stringify(recs));
+      recPatientEl.value = "";
+      noteEl.value = "";
+      setMsg("Medical record saved.");
       render();
     }
 
